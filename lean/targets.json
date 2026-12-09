@@ -9,5 +9,36 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-103123-BB3C-TransmissivityBetaPriorInBetweenOptimality",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For a single-mode pure-loss channel with transmissivity $\\tau$, use the beta prior with shape parameters $\\alpha,\\beta>0$. At mean photon number $\\bar n>0$, the phased in-between probe of Eqs. (27)–(29) is\n$$\n|\\Phi_{\\bar n,\\phi}\\rangle\n=e^{i\\phi\\hat n}\\left(\\sqrt{m-\\bar n}\\,|m-1\\rangle\n+\\sqrt{1-m+\\bar n}\\,|m\\rangle\\right),\\qquad m=\\lceil\\bar n\\rceil.\n$$\n\nHere $\\hat n$ is the photon-number operator and $\\phi\\in\\mathbb R$. The expression reduces to a Fock state up to global phase at integer $\\bar n$. For every such prior and mean photon number, and every normalized pure input $\\psi$ of finite Fock support with mean photon number $\\bar n$, does some phase $\\phi$ satisfy $\\operatorname{MMSE}_{\\alpha,\\beta}(\\Phi_{\\bar n,\\phi})\\le\\operatorname{MMSE}_{\\alpha,\\beta}(\\psi)$?",
+          "title": "In-between-state optimality for Bayesian transmissivity sensing with a beta prior",
+          "value": "The conjecture asks whether the two Fock levels adjacent to the prescribed mean photon number suffice for minimizing the Bayesian estimation risk across beta priors."
+        },
+        "zh": {
+          "statement": "考虑单模纯损耗信道，透射率 $\\tau$ 服从形状参数为 $\\alpha,\\beta>0$ 的 Beta 先验。给定平均光子数 $\\bar n>0$，式 (27)–(29) 所定义的相邻 Fock 叠加态可带相位写成\n$$\n|\\Phi_{\\bar n,\\phi}\\rangle\n=e^{i\\phi\\hat n}\\left(\\sqrt{m-\\bar n}\\,|m-1\\rangle\n+\\sqrt{1-m+\\bar n}\\,|m\\rangle\\right),\\qquad m=\\lceil\\bar n\\rceil.\n$$\n\n其中 $\\hat n$ 是光子数算符，$\\phi\\in\\mathbb R$。当 $\\bar n$ 为整数时，该式在相差整体相位的意义下退化为 Fock 态。对每组这样的先验参数、每个这样的平均光子数，以及每个归一化、具有有限 Fock 支持且平均光子数为 $\\bar n$ 的纯输入态 $\\psi$，是否总存在相位 $\\phi$，使得 $\\operatorname{MMSE}_{\\alpha,\\beta}(\\Phi_{\\bar n,\\phi})\\le\\operatorname{MMSE}_{\\alpha,\\beta}(\\psi)$？",
+          "title": "Beta 先验下透射率贝叶斯估计的相邻 Fock 叠加态最优性",
+          "value": "这项猜想检验在 Beta 先验族中，是否总可仅用最接近指定平均光子数的两个 Fock 能级来构造贝叶斯估计风险最小的探针。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Boyu Zhou",
+          "Boulat A. Bash",
+          "Saikat Guha",
+          "Christos N. Gagatsos"
+        ],
+        "locator": "arXiv:2304.05539v1. Section VI, printed p. 6, the paragraph after Eq. (39), and Section VII, printed p. 7, the paragraph beginning “We note that for the beta prior PDF”.",
+        "path": "README.md",
+        "prior_credit": "Zhou, Bash, Guha and Gagatsos posed the conjecture and gave the fixed Fock-probe risk in Eq. (39). TrureTuring’s TransmissivityBetaPriorProbeRefutation.result refutes the conjecture using Beta(3,1) at mean photon number 1/4. The vacuum–two-photon probe has smaller MMSE than every phased in-between probe.",
+        "revision": "6bb1e337623122b8ee820726902087e0a0700359",
+        "sha256": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7"
+      },
+      "state": "preparing",
+      "target_digest": "68bb1ad35d9b900dce8c2efced38c6a7d3b21de6ed1f342792456e201d0f7ba5"
+    }
+  }
 }
