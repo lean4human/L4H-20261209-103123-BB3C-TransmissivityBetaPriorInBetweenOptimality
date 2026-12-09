@@ -24,6 +24,30 @@
           "value": "这项猜想检验在 Beta 先验族中，是否总可仅用最接近指定平均光子数的两个 Fock 能级来构造贝叶斯估计风险最小的探针。"
         }
       },
+      "review": {
+        "boundary_cases": "Positive integer energy reduces the adjacent probe to the corresponding number state. Zero energy is trivial up to global phase. Endpoint values of the Beta density do not affect the integral, including when either shape is below one.",
+        "correspondence": {
+          "conclusion": "For every admissible prior, mean and competitor, some real phase of the in-between probe gives MMSE no larger than the competitor's MMSE.",
+          "correspondence": "The loss Kraus matrices preserve the input cutoff, making the trace a finite double sum with a full-space estimator. Number phase rotation gives unitary covariance at each transmissivity, so the optimized risk is independent of phase.",
+          "definitions": "The target implements Eq. (11) with loss Kraus matrices, Eq. (16) with the Gamma ratio, Eqs. (2) and (7) with the full Fock-space estimator risk, and Eqs. (27)–(29) and (33) with the phased adjacent probe.",
+          "hypotheses": "The two Beta shape parameters and prescribed real mean are positive. The competing single-mode pure probe is normalized, has finite Fock support with arbitrary cutoff, and has exactly the prescribed mean.",
+          "reviewer": "site-review-SCVSLJgw5HqPoZcMIYUsaN8KrXHMXJ5j2psdWH-C3eo",
+          "scope": "The registered proposition is the finite-Fock-support restriction of the paper’s single-mode pure-input Beta-prior conjecture. The noninteger counterexample applies to that restriction and the original broad claim. The positive-integer Fock subquestion is separate.",
+          "source_statement": "Zhou, Bash, Guha and Gagatsos, arXiv:2304.05539v1, §VI p. 6 after Eq. (39) and §VII p. 7 in the paragraph beginning “We note that for the beta prior PDF”."
+        },
+        "dependencies": "The frozen Lean source imports Mathlib. The source correspondence uses arXiv v1 Eqs. (2), (7), (11), (16), (27)–(34) and the discussion after Eq. (39).",
+        "domains": "The transmissivity integral is over [0,1]. The positive shape parameters and prescribed mean and the unrestricted phase are real. Probe coefficients are complex, and estimators act on the complex ℓ² space indexed by the natural numbers.",
+        "evidence": {
+          "audit_sha256": "d2259ce92371655b9fe5f71a43d873d6766d27e7da5e2fb7c65498d99b349a14",
+          "owner_pull_request": 1,
+          "proposal_sha256": "b447315391a8a8fea3722ac38229a1718aa1b52942eeb50afd3a3e9a9fd1d80e"
+        },
+        "nonvacuity": "Positive energies admit normalized adjacent probes. The two bounds for Beta(3,1) and mean 1/4 give a strict comparison between admissible probes with support in levels zero through two.",
+        "preparer": "site-publication-6bb1e337623122b8ee820726902087e0a0700359",
+        "reviewer": "site-review-SCVSLJgw5HqPoZcMIYUsaN8KrXHMXJ5j2psdWH-C3eo",
+        "source_sha256": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7",
+        "target_digest": "68bb1ad35d9b900dce8c2efced38c6a7d3b21de6ed1f342792456e201d0f7ba5"
+      },
       "source": {
         "authors": [
           "Boyu Zhou",
@@ -37,7 +61,7 @@
         "revision": "6bb1e337623122b8ee820726902087e0a0700359",
         "sha256": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "68bb1ad35d9b900dce8c2efced38c6a7d3b21de6ed1f342792456e201d0f7ba5"
     }
   }
