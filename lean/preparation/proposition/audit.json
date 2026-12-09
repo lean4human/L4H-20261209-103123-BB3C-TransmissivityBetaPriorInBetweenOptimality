@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At τ = 1 the channel is the identity and at τ = 0 it sends normalized probes to vacuum. The row condition r+l=c retains all possible output levels.",
+      "clause": "channel",
+      "conclusion": "Each matrix term conjugates the pure input density ψψ* by the loss Kraus matrix. The sum yields the output density on the Fock subspace of the chosen cutoff.",
+      "definitions": "In Eq. (11), applying the annihilation operator l times and then multiplying by the attenuation gives the coefficient sqrt(choose(c,l)) times (sqrt τ)^(c−l) times (sqrt(1−τ))^l. The code uses loss probability f = 1−τ.",
+      "dependencies": "The representation uses Mathlib finite matrices, the binomial coefficient, square roots and the conjugate transpose. Eq. (11) supplies the action on photon-number basis vectors.",
+      "hypotheses": "The environment is in vacuum and traced out. The retained mode is the single input mode after pure loss, with 0 ≤ τ ≤ 1 throughout the risk integral.",
+      "nonvacuity": "The admissible witness supported on levels zero and two has a meaningful output including loss of one photon, even though its input amplitude at level one is zero.",
+      "quantifiers": "For every finite photon cutoff and transmissivity, the Kraus sum ranges over every possible photon loss from any occupied level.",
+      "scope_and_credit": "Zhou, Bash, Guha and Gagatsos specify the pure-loss channel in §II. Finite input support makes its infinite loss sum terminate exactly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Positive shapes below one may give integrable endpoint singularities. The interval integral is unchanged by the chosen values at the two endpoints.",
+      "clause": "beta-prior",
+      "conclusion": "The density is precisely the Beta prior weighting the squared-loss integral, with its normalizing constant retained.",
+      "definitions": "The powers of τ and 1−τ in the Lean density are real powers, and the denominator implements the Gamma ratio in Eq. (16).",
+      "dependencies": "Mathlib real powers, Gamma and the interval integral represent Eq. (16). Integrability follows from endpoint exponents greater than minus one.",
+      "hypotheses": "Both shape parameters are strictly positive. The stronger conditions α>2 and β>2 on p. 7 apply to the separate Fisher-information calculation.",
+      "nonvacuity": "The allowed parameters include Beta(1,1), the uniform prior, and Beta(3,1), whose density on the interval is 3τ².",
+      "quantifiers": "The target ranges over all positive real shape parameters independently and the risk integrates over transmissivity in the closed unit interval.",
+      "scope_and_credit": "Eq. (16) defines the authors’ Beta family. Figure 2 samples shapes (1,1) and (2,4), while §VII discusses the family conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Cutoff N=0 has no competitor for a positive mean. Trailing zero amplitudes are permitted, and every finite-support probe fits some cutoff.",
+      "clause": "competitor",
+      "conclusion": "The hypotheses select exactly the finite-support normalized pure competitors at the prescribed positive mean, allowing arbitrary complex coefficients.",
+      "definitions": "The WithLp 2 norm is the Euclidean norm, and meanPhoton is the expectation of the number operator, the sum of k times the squared modulus of ψ at k.",
+      "dependencies": "The target uses the Mathlib ℓ² norm on a finite function space and the finite sum in meanPhoton at Target.lean lines 12–14.",
+      "hypotheses": "The competitor is a normalized pure input and its mean photon number equals the one prescribed for the in-between probe.",
+      "nonvacuity": "At mean 1/4 the levels zero and two can carry probabilities 7/8 and 1/8. These sum to one and give mean 2·(1/8)=1/4.",
+      "quantifiers": "The quantifiers run through every positive mean, every natural cutoff N and every complex amplitude vector over levels zero through N.",
+      "scope_and_credit": "The pure fixed-mean domain is from §II. The frozen registration explicitly takes the finite-support class of Eqs. (30)–(32) with arbitrary N.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At a positive integer the lower amplitude vanishes and the remaining amplitude has unit modulus. At zero the only normalized admissible physical probe is the vacuum up to phase.",
+      "clause": "in-between-probe",
+      "conclusion": "The two weights sum to one, give mean n̄, and reproduce Eqs. (27)–(29) with the phase of Eq. (33).",
+      "definitions": "The squared upper coefficient is 1−m+n̄. The squared lower coefficient is 1−c²=m−n̄, and exp(iφk) is the number-basis phase multiplier.",
+      "dependencies": "The natural ceiling gives the finite index bound. The square roots give the amplitudes and Complex.exp implements the rotation described in Eqs. (33)–(34).",
+      "hypotheses": "For n̄>0, m≥1 and m−1<n̄≤m. Both radicands are nonnegative, and the two indices are distinct elements of the probe's cutoff.",
+      "nonvacuity": "For n̄=1/4 the definition gives |0⟩ with amplitude sqrt(3)/2 and |1⟩ with amplitude exp(iφ)/2, a normalized probe at that mean.",
+      "quantifiers": "There is a phased in-between probe for each positive real mean and each real phase. Its own cutoff is the natural ceiling of that mean.",
+      "scope_and_credit": "The authors introduce the in-between probe in §V. Section VI reuses it for the Beta prior and p. 5 gives the phase covariance argument.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Compression to the output subspace can only decrease the square loss since discarded components contribute squared norms. A finite Hermitian estimator extends by zero to the full space.",
+      "clause": "bayesian-risk",
+      "conclusion": "The risk is Eq. (2) integrated against the same prior. Its infimum gives the optimum in Eq. (7), which is attained for finite-output states via the finite-dimensional Personick estimator.",
+      "definitions": "The finite double sum pairs ρᵢⱼ with ⟨j|(H−τI)²|i⟩ to compute the trace. Taking the real part preserves the real trace of the product of the positive density and squared self-adjoint operator.",
+      "dependencies": "The target uses Mathlib lp, bounded complex linear maps, the Hilbert adjoint and interval integration. Spectral clipping to [0,1] decreases pointwise loss when interpreting the source with unbounded observables.",
+      "hypotheses": "The probe has finite support and pure loss preserves its cutoff, so the trace pairing is finite even when the chosen estimator maps outside that subspace.",
+      "nonvacuity": "The zero estimator is bounded and self-adjoint, and its risk is the second moment of the Beta prior. Every admissible risk is nonnegative.",
+      "quantifiers": "For each probe and prior the infimum ranges over every bounded self-adjoint operator on the full single-mode Fock space.",
+      "scope_and_credit": "Equations (2) and (7) give the risk and its minimization. Equations (12)–(14) present Personick's optimum, while Eq. (39) evaluates the fixed Fock input.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The positive integer specialization is Fock optimality. The noninteger case permits the counterexample at 1/4, and at zero the sole normalized probe up to phase is vacuum.",
+      "clause": "optimality-direction",
+      "conclusion": "The affirmative proposition requires the in-between MMSE to be no larger than the competitor’s. One admissible competitor with strictly smaller MMSE than every phase refutes it.",
+      "definitions": "Both sides use the identical Bayes-risk functional with the same prior. Phase covariance conjugates every output by the same transmissivity-independent unitary, and conjugating estimators preserves the infimum.",
+      "dependencies": "The target is defined using Mathlib and the frozen definitions above. The TrureTuring declaration result has type ¬ claim and supplies the separate counterexample argument.",
+      "hypotheses": "The comparison fixes the same mean and prior for both probes and includes every admissible cutoff. Pointwise phase covariance makes the choice of phase immaterial to the risk.",
+      "nonvacuity": "For Beta(3,1) and mean 1/4, the vacuum–two-photon probe has MMSE at most 2/55 and every in-between phase has MMSE at least 167/4575, separated by 7/50325.",
+      "quantifiers": "First fix any positive shapes and positive mean, then any normalized finite-support competitor at that mean, and then seek a real phase.",
+      "scope_and_credit": "The authors propose general Beta-prior optimality in §§VI–VII. TrureTuring supplies the noninteger disproof. The distinct positive-integer optimality question survives this counterexample.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "b447315391a8a8fea3722ac38229a1718aa1b52942eeb50afd3a3e9a9fd1d80e",
+  "repository": "lean4human/L4H-20261209-103123-BB3C-TransmissivityBetaPriorInBetweenOptimality",
+  "reviewer_operation": "site-review-SCVSLJgw5HqPoZcMIYUsaN8KrXHMXJ5j2psdWH-C3eo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The six clauses account for the full frozen affirmative question, including the pure-loss map, the positive Beta shapes, every normalized finite-support pure probe at the exact prescribed positive energy, the phased adjacent probe and the optimized risk over full-space observables. The original authors allow a general pure-input search. The finite-support restriction is explicit in both frozen manuscript and Lean statement, and one counterexample in that class also refutes the general claim. The omitted zero-energy case can only be vacuum up to phase. At positive integer energy the formula includes the Fock specialization, whose independent optimality claim remains open in the checked sources.",
+  "source_digest": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7",
+  "target_id": "proposition"
+}

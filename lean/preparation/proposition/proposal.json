@@ -1,0 +1,108 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The channel takes a single bosonic mode as input. Its environment starts in vacuum and is traced out at the output.",
+      "id": "channel",
+      "lean_fragment": "/-- The pure-loss Kraus matrix for the loss of `l` photons with loss probability `f`. -/\nnoncomputable def TransmissivityBeta.lossKraus {N : ℕ} (l : Fin (N + 1)) (f : ℝ) :\n    Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=\n  Matrix.of fun r c =>\n    if r.val + l.val = c.val then\n      if l.val ≤ c.val then\n        Complex.ofReal\n          (Real.sqrt (Nat.choose c.val l.val) *\n            (Real.sqrt (1 - f)) ^ (c.val - l.val) * (Real.sqrt f) ^ l.val)\n      else 0\n    else 0\n\n/-- The output density of Eq. (11), expressed on its Fock subspace. -/\nnoncomputable def TransmissivityBeta.outputState {N : ℕ} (τ : ℝ) (ψ : Fin (N + 1) → ℂ) :\n    Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=\n  ∑ l, TransmissivityBeta.lossKraus l (1 - τ) * vecMulVec ψ (star ψ) *\n    (TransmissivityBeta.lossKraus l (1 - τ))ᴴ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The density on $[0,1]$ is $P_{\\alpha,\\beta}(\\tau)=\\tau^{\\alpha-1}(1-\\tau)^{\\beta-1}/B(\\alpha,\\beta)$, with $B(\\alpha,\\beta)=\\Gamma(\\alpha)\\Gamma(\\beta)/\\Gamma(\\alpha+\\beta)$.",
+      "id": "beta-prior",
+      "lean_fragment": "/-- The beta density of Eq. (16). -/\nnoncomputable def TransmissivityBeta.density (α β τ : ℝ) : ℝ :=\n  τ ^ (α - 1) * (1 - τ) ^ (β - 1) /\n    (Real.Gamma α * Real.Gamma β / Real.Gamma (α + β))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For any $N\\in\\mathbb N$, a competitor $\\psi=\\sum_{k=0}^N\\psi_k|k\\rangle$ has $\\sum_{k=0}^N|\\psi_k|^2=1$ and $\\sum_{k=0}^N k|\\psi_k|^2=\\bar n$.",
+      "id": "competitor",
+      "lean_fragment": "  ∀ (α β nbar : ℝ), 0 < α → 0 < β → 0 < nbar →\n    ∀ (N : ℕ) (ψ : Fin (N + 1) → ℂ),\n      ‖WithLp.toLp 2 ψ‖ = 1 → TransmissivityBeta.meanPhoton ψ = nbar →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "|\\Phi_{\\bar n,\\phi}\\rangle\n=e^{i\\phi\\hat n}\\left(\\sqrt{m-\\bar n}\\,|m-1\\rangle\n+\\sqrt{1-m+\\bar n}\\,|m\\rangle\\right),\\qquad m=\\lceil\\bar n\\rceil.",
+      "id": "in-between-probe",
+      "lean_fragment": "/-- The probe of Eqs. (27)–(29) with the phase rotation of Eq. (33). -/\nnoncomputable def TransmissivityBeta.inBetween (nbar φ : ℝ) : Fin (⌈nbar⌉₊ + 1) → ℂ :=\n  let c := Real.sqrt (1 - (⌈nbar⌉₊ : ℝ) + nbar)\n  let a := Real.sqrt (1 - c ^ 2)\n  fun n => Complex.exp (Complex.I * ((φ * n.val : ℝ) : ℂ)) *\n    (if n.val = ⌈nbar⌉₊ - 1 then (a : ℂ)\n      else if n.val = ⌈nbar⌉₊ then (c : ℂ) else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\operatorname{MMSE}_{\\alpha,\\beta}(\\psi)\n=\\inf_{H=H^*}\\int_0^1\nP_{\\alpha,\\beta}(\\tau)\\,\n\\operatorname{tr}\\!\\left[\\rho_\\psi(\\tau)(H-\\tau I)^2\\right]\\,d\\tau.",
+      "id": "bayesian-risk",
+      "lean_fragment": "/-- The trace risk of Eq. (2) with an estimator on the full Fock space. -/\nnoncomputable def TransmissivityBeta.risk {N : ℕ} (α β : ℝ) (ψ : Fin (N + 1) → ℂ)\n    (H : TransmissivityBeta.FockSpace →L[ℂ] TransmissivityBeta.FockSpace) : ℝ :=\n  ∫ τ in (0 : ℝ)..1, TransmissivityBeta.density α β τ *\n    (∑ i, ∑ j, TransmissivityBeta.outputState τ ψ i j *\n      inner ℂ (TransmissivityBeta.basis j)\n        (((H - τ • 1) * (H - τ • 1)) (TransmissivityBeta.basis i))).re\n\n/-- The Bayesian minimum mean square error of Eq. (7), as an infimum. -/\nnoncomputable def TransmissivityBeta.mmse {N : ℕ} (α β : ℝ) (ψ : Fin (N + 1) → ℂ) : ℝ :=\n  sInf {r : ℝ | ∃ H : TransmissivityBeta.FockSpace →L[ℂ] TransmissivityBeta.FockSpace,\n    IsSelfAdjoint H ∧ r = TransmissivityBeta.risk α β ψ H}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such prior and mean photon number, and every normalized pure input $\\psi$ of finite Fock support with mean photon number $\\bar n$, does some phase $\\phi$ satisfy $\\operatorname{MMSE}_{\\alpha,\\beta}(\\Phi_{\\bar n,\\phi})\\le\\operatorname{MMSE}_{\\alpha,\\beta}(\\psi)$?",
+      "id": "optimality-direction",
+      "lean_fragment": "/-- The beta-prior optimality conjecture of Zhou, Bash, Guha and Gagatsos, §§VI–VII. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (α β nbar : ℝ), 0 < α → 0 < β → 0 < nbar →\n    ∀ (N : ℕ) (ψ : Fin (N + 1) → ℂ),\n      ‖WithLp.toLp 2 ψ‖ = 1 → TransmissivityBeta.meanPhoton ψ = nbar →\n      ∃ φ : ℝ,\n        TransmissivityBeta.mmse α β (TransmissivityBeta.inBetween nbar φ) ≤\n          TransmissivityBeta.mmse α β ψ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6bb1e337623122b8ee820726902087e0a0700359",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition asks the affirmative Beta-prior optimality question for arbitrary finite Fock support. A disproof must compare the same mean and prior against every phase of the adjacent probe.",
+      "credit": "Zhou, Bash, Guha and Gagatsos posed the conjecture in arXiv:2304.05539v1. They computed the fixed Fock-state MMSE. TrureTuring later supplied the noninteger-energy counterexample.",
+      "motivation": "The conjecture asks whether the two Fock levels adjacent to the prescribed mean photon number suffice for minimizing the Bayesian estimation risk across beta priors.",
+      "statement": "For a single-mode pure-loss channel with transmissivity $\\tau$, use the beta prior with shape parameters $\\alpha,\\beta>0$. At mean photon number $\\bar n>0$, the phased in-between probe of Eqs. (27)–(29) is\n$$\n|\\Phi_{\\bar n,\\phi}\\rangle\n=e^{i\\phi\\hat n}\\left(\\sqrt{m-\\bar n}\\,|m-1\\rangle\n+\\sqrt{1-m+\\bar n}\\,|m\\rangle\\right),\\qquad m=\\lceil\\bar n\\rceil.\n$$\n\nHere $\\hat n$ is the photon-number operator and $\\phi\\in\\mathbb R$. The expression reduces to a Fock state up to global phase at integer $\\bar n$. For every such prior and mean photon number, and every normalized pure input $\\psi$ of finite Fock support with mean photon number $\\bar n$, does some phase $\\phi$ satisfy $\\operatorname{MMSE}_{\\alpha,\\beta}(\\Phi_{\\bar n,\\phi})\\le\\operatorname{MMSE}_{\\alpha,\\beta}(\\psi)$?",
+      "title": "In-between-state optimality for Bayesian transmissivity sensing with a beta prior"
+    },
+    "zh": {
+      "contribution": "冻结命题以任意有限 Fock 支持的纯输入态表述肯定断言。否证须在同一先验和同一平均光子数下严格优于相邻态的每个相位。",
+      "credit": "Zhou、Bash、Guha 与 Gagatsos 在 arXiv:2304.05539v1 提出猜想并计算固定 Fock 输入的 MMSE。TrureTuring 给出非整数能量的反例。",
+      "motivation": "这项猜想检验在 Beta 先验族中，是否总可仅用最接近指定平均光子数的两个 Fock 能级来构造贝叶斯估计风险最小的探针。",
+      "statement": "考虑单模纯损耗信道，透射率 $\\tau$ 服从形状参数为 $\\alpha,\\beta>0$ 的 Beta 先验。给定平均光子数 $\\bar n>0$，式 (27)–(29) 所定义的相邻 Fock 叠加态可带相位写成\n$$\n|\\Phi_{\\bar n,\\phi}\\rangle\n=e^{i\\phi\\hat n}\\left(\\sqrt{m-\\bar n}\\,|m-1\\rangle\n+\\sqrt{1-m+\\bar n}\\,|m\\rangle\\right),\\qquad m=\\lceil\\bar n\\rceil.\n$$\n\n其中 $\\hat n$ 是光子数算符，$\\phi\\in\\mathbb R$。当 $\\bar n$ 为整数时，该式在相差整体相位的意义下退化为 Fock 态。对每组这样的先验参数、每个这样的平均光子数，以及每个归一化、具有有限 Fock 支持且平均光子数为 $\\bar n$ 的纯输入态 $\\psi$，是否总存在相位 $\\phi$，使得 $\\operatorname{MMSE}_{\\alpha,\\beta}(\\Phi_{\\bar n,\\phi})\\le\\operatorname{MMSE}_{\\alpha,\\beta}(\\psi)$？",
+      "title": "Beta 先验下透射率贝叶斯估计的相邻 Fock 叠加态最优性"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-103123-BB3C-TransmissivityBetaPriorInBetweenOptimality",
+  "review_scope": {
+    "boundary_cases": "Positive integer energy reduces the adjacent probe to the corresponding number state. Zero energy is trivial up to global phase. Endpoint values of the Beta density do not affect the integral, including when either shape is below one.",
+    "correspondence": {
+      "conclusion": "For every admissible prior, mean and competitor, some real phase of the in-between probe gives MMSE no larger than the competitor's MMSE.",
+      "correspondence": "The loss Kraus matrices preserve the input cutoff, making the trace a finite double sum with a full-space estimator. Number phase rotation gives unitary covariance at each transmissivity, so the optimized risk is independent of phase.",
+      "definitions": "The target implements Eq. (11) with loss Kraus matrices, Eq. (16) with the Gamma ratio, Eqs. (2) and (7) with the full Fock-space estimator risk, and Eqs. (27)–(29) and (33) with the phased adjacent probe.",
+      "hypotheses": "The two Beta shape parameters and prescribed real mean are positive. The competing single-mode pure probe is normalized, has finite Fock support with arbitrary cutoff, and has exactly the prescribed mean.",
+      "reviewer": "site-review-SCVSLJgw5HqPoZcMIYUsaN8KrXHMXJ5j2psdWH-C3eo",
+      "scope": "The registered proposition is the finite-Fock-support restriction of the paper’s single-mode pure-input Beta-prior conjecture. The noninteger counterexample applies to that restriction and the original broad claim. The positive-integer Fock subquestion is separate.",
+      "source_statement": "Zhou, Bash, Guha and Gagatsos, arXiv:2304.05539v1, §VI p. 6 after Eq. (39) and §VII p. 7 in the paragraph beginning “We note that for the beta prior PDF”."
+    },
+    "dependencies": "The frozen Lean source imports Mathlib. The source correspondence uses arXiv v1 Eqs. (2), (7), (11), (16), (27)–(34) and the discussion after Eq. (39).",
+    "domains": "The transmissivity integral is over [0,1]. The positive shape parameters and prescribed mean and the unrestricted phase are real. Probe coefficients are complex, and estimators act on the complex ℓ² space indexed by the natural numbers.",
+    "nonvacuity": "Positive energies admit normalized adjacent probes. The two bounds for Beta(3,1) and mean 1/4 give a strict comparison between admissible probes with support in levels zero through two.",
+    "preparer": "site-publication-6bb1e337623122b8ee820726902087e0a0700359",
+    "reviewer": "site-review-SCVSLJgw5HqPoZcMIYUsaN8KrXHMXJ5j2psdWH-C3eo",
+    "source_sha256": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7",
+    "target_digest": "68bb1ad35d9b900dce8c2efced38c6a7d3b21de6ed1f342792456e201d0f7ba5"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Boyu Zhou",
+      "Boulat A. Bash",
+      "Saikat Guha",
+      "Christos N. Gagatsos"
+    ],
+    "locator": "arXiv:2304.05539v1. Section VI, printed p. 6, the paragraph after Eq. (39), and Section VII, printed p. 7, the paragraph beginning “We note that for the beta prior PDF”.",
+    "path": "README.md",
+    "prior_credit": "Zhou, Bash, Guha and Gagatsos posed the conjecture and gave the fixed Fock-probe risk in Eq. (39). TrureTuring’s TransmissivityBetaPriorProbeRefutation.result refutes the conjecture using Beta(3,1) at mean photon number 1/4. The vacuum–two-photon probe has smaller MMSE than every phased in-between probe.",
+    "revision": "6bb1e337623122b8ee820726902087e0a0700359",
+    "sha256": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7"
+  },
+  "source_digest": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7",
+  "sources": {
+    "README.md": {
+      "sha256": "d2dab59548521f63614e2fdedf8051985aaeb7f10967554bf2bc1a46ea5a97b7"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix MeasureTheory\nopen scoped BigOperators\n\n/-- The single-mode Fock space with photon-number basis indexed by `ℕ`. -/\nnoncomputable abbrev TransmissivityBeta.FockSpace := lp (fun _ : ℕ => ℂ) 2\n\nnoncomputable def TransmissivityBeta.basis (n : ℕ) : TransmissivityBeta.FockSpace :=\n  lp.single 2 n 1\n\n/-- The mean photon number of a probe supported in levels `0` through `N`. -/\nnoncomputable def TransmissivityBeta.meanPhoton {N : ℕ} (ψ : Fin (N + 1) → ℂ) : ℝ :=\n  ∑ n, (n.val : ℝ) * Complex.normSq (ψ n)\n\n/-- The pure-loss Kraus matrix for the loss of `l` photons with loss probability `f`. -/\nnoncomputable def TransmissivityBeta.lossKraus {N : ℕ} (l : Fin (N + 1)) (f : ℝ) :\n    Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=\n  Matrix.of fun r c =>\n    if r.val + l.val = c.val then\n      if l.val ≤ c.val then\n        Complex.ofReal\n          (Real.sqrt (Nat.choose c.val l.val) *\n            (Real.sqrt (1 - f)) ^ (c.val - l.val) * (Real.sqrt f) ^ l.val)\n      else 0\n    else 0\n\n/-- The output density of Eq. (11), expressed on its Fock subspace. -/\nnoncomputable def TransmissivityBeta.outputState {N : ℕ} (τ : ℝ) (ψ : Fin (N + 1) → ℂ) :\n    Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=\n  ∑ l, TransmissivityBeta.lossKraus l (1 - τ) * vecMulVec ψ (star ψ) *\n    (TransmissivityBeta.lossKraus l (1 - τ))ᴴ\n\n/-- The beta density of Eq. (16). -/\nnoncomputable def TransmissivityBeta.density (α β τ : ℝ) : ℝ :=\n  τ ^ (α - 1) * (1 - τ) ^ (β - 1) /\n    (Real.Gamma α * Real.Gamma β / Real.Gamma (α + β))\n\n/-- The trace risk of Eq. (2) with an estimator on the full Fock space. -/\nnoncomputable def TransmissivityBeta.risk {N : ℕ} (α β : ℝ) (ψ : Fin (N + 1) → ℂ)\n    (H : TransmissivityBeta.FockSpace →L[ℂ] TransmissivityBeta.FockSpace) : ℝ :=\n  ∫ τ in (0 : ℝ)..1, TransmissivityBeta.density α β τ *\n    (∑ i, ∑ j, TransmissivityBeta.outputState τ ψ i j *\n      inner ℂ (TransmissivityBeta.basis j)\n        (((H - τ • 1) * (H - τ • 1)) (TransmissivityBeta.basis i))).re\n\n/-- The Bayesian minimum mean square error of Eq. (7), as an infimum. -/\nnoncomputable def TransmissivityBeta.mmse {N : ℕ} (α β : ℝ) (ψ : Fin (N + 1) → ℂ) : ℝ :=\n  sInf {r : ℝ | ∃ H : TransmissivityBeta.FockSpace →L[ℂ] TransmissivityBeta.FockSpace,\n    IsSelfAdjoint H ∧ r = TransmissivityBeta.risk α β ψ H}\n\n/-- The probe of Eqs. (27)–(29) with the phase rotation of Eq. (33). -/\nnoncomputable def TransmissivityBeta.inBetween (nbar φ : ℝ) : Fin (⌈nbar⌉₊ + 1) → ℂ :=\n  let c := Real.sqrt (1 - (⌈nbar⌉₊ : ℝ) + nbar)\n  let a := Real.sqrt (1 - c ^ 2)\n  fun n => Complex.exp (Complex.I * ((φ * n.val : ℝ) : ℂ)) *\n    (if n.val = ⌈nbar⌉₊ - 1 then (a : ℂ)\n      else if n.val = ⌈nbar⌉₊ then (c : ℂ) else 0)\n\n/-- The beta-prior optimality conjecture of Zhou, Bash, Guha and Gagatsos, §§VI–VII. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (α β nbar : ℝ), 0 < α → 0 < β → 0 < nbar →\n    ∀ (N : ℕ) (ψ : Fin (N + 1) → ℂ),\n      ‖WithLp.toLp 2 ψ‖ = 1 → TransmissivityBeta.meanPhoton ψ = nbar →\n      ∃ φ : ℝ,\n        TransmissivityBeta.mmse α β (TransmissivityBeta.inBetween nbar φ) ≤\n          TransmissivityBeta.mmse α β ψ\n",
+    "state": "preparing",
+    "target_digest": "68bb1ad35d9b900dce8c2efced38c6a7d3b21de6ed1f342792456e201d0f7ba5"
+  },
+  "target_id": "proposition"
+}
